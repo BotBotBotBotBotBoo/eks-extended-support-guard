@@ -1,0 +1,39 @@
+name: "EKSGuard - K8s 6x Extended Support Tax Auditor"
+description: "Air-gapped CI audit for AWS EKS, GKE & AKS 6x Extended Support fees ($438/mo vs $73/mo) and silent Terraform defaults."
+author: "ShiftOps"
+branding:
+  icon: "dollar-sign"
+  color: "red"
+inputs:
+  path:
+    description: "Terraform, Terragrunt, or eksctl directory to audit"
+    required: false
+    default: "."
+  fail-on-surcharge:
+    description: "Fail the workflow if clusters are billing $438/mo extended support or expiring <=120d"
+    required: false
+    default: "false"
+  site-url:
+    description: "Optional toolkit URL for summary links"
+    required: false
+    default: "https://botbotbotbotbotboo.github.io/eks-extended-support-guard"
+runs:
+  using: "composite"
+  steps:
+    - name: Run air-gapped Kubernetes 6x Extended Support Tax Audit
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FAIL: ${{ inputs.fail-on-surcharge }}
+        INPUT_SITE_URL: ${{ inputs.site-url }}
+      run: |
+        FLAG=""
+        if [ "$INPUT_FAIL" = "true" ]; then
+          FLAG="--fail-on-surcharge"
+        fi
+        python3 -B "${{ github.action_path }}/scripts/audit_k8s_extended_support.py" \
+          --path "$INPUT_PATH" \
+          --site-url "$INPUT_SITE_URL" \
+          --checkout-29 "https://buy.polar.sh/polar_cl_mGmY8kC1kMwJL6vtDyDxBCvJxdO6ON6iZGQcv4KEuAK" \
+          --checkout-149 "https://buy.polar.sh/polar_cl_YPyW9G0BwKraP0U2TjbnksZ52EYi4GAWd2lIB25ouat" \
+          $FLAG

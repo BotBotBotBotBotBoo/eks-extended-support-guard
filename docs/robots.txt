@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://botbotbotbotbotboo.github.io/eks-extended-support-guard/sitemap.xml
